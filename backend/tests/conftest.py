@@ -3,6 +3,7 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 from app.db import Base
+import app.models  # noqa: F401  (register tables on Base.metadata)
 
 
 @pytest.fixture()
