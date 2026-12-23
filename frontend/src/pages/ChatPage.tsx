@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import {
   ApiError,
   createConversation,
@@ -22,17 +22,25 @@ export default function ChatPage() {
   const [messages, setMessages] = useState<DisplayMessage[]>([])
   const [busy, setBusy] = useState(false)
   const [topError, setTopError] = useState('')
+  const activeIdRef = useRef(activeId)
+  activeIdRef.current = activeId
 
   const refreshConversations = useCallback(async () => {
     try {
-      setConversations(await listConversations())
+      const list = await listConversations()
+      setConversations(list)
+      return list
     } catch (err) {
       if (err instanceof ApiError && err.status === 401) logout()
+      return []
     }
   }, [logout])
 
   useEffect(() => {
-    refreshConversations()
+    // On mount: open the most recent conversation so history is visible after reload.
+    refreshConversations().then((list) => {
+      if (activeIdRef.current === null && list.length > 0) setActiveId(list[0].id)
+    })
   }, [refreshConversations])
 
   useEffect(() => {

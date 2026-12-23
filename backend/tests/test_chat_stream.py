@@ -207,3 +207,16 @@ def test_chat_validation(client):
     )
     assert r.status_code == 404
     assert r.json() == {"detail": "会话不存在"}
+
+
+def test_v4_pro_rejects_web_search(client):
+    headers = make_user(client, "carol01")
+    cid = seed_conversation(client, headers)
+    r = client.post(
+        "/api/chat/stream",
+        headers=headers,
+        json={"conversation_id": cid, "content": "天气", "model": "deepseek-v4-pro",
+              "thinking": False, "web_search": True},
+    )
+    assert r.status_code == 400
+    assert r.json() == {"detail": "DeepSeek-V4-Pro 不支持联网搜索，请切换到 Flash 模型"}

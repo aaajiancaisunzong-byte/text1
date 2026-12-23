@@ -64,13 +64,23 @@ export default function MessageInput({ disabled, onSend }: Props) {
             className={`toggle${webSearch ? ' on' : ''}`}
             onClick={() => setWebSearch(!webSearch)}
             type="button"
+            disabled={model === 'deepseek-v4-pro'}
+            title={
+              model === 'deepseek-v4-pro'
+                ? 'DeepSeek-V4-Pro 不支持联网搜索，请切换到 Flash'
+                : '联网搜索'
+            }
           >
             <span>⌕</span> 联网搜索
           </button>
           <select
             className="model-select"
             value={model}
-            onChange={(e) => setModel(e.target.value)}
+            onChange={(e) => {
+              const next = e.target.value
+              setModel(next)
+              if (next === 'deepseek-v4-pro') setWebSearch(false)
+            }}
           >
             {MODELS.map((m) => (
               <option key={m.id} value={m.id}>
