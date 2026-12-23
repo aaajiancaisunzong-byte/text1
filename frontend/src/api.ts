@@ -1,3 +1,5 @@
+import { createSseDecoder, createSseParser, type ChatEvent } from './lib/sse'
+
 export class ApiError extends Error {
   status: number
 
@@ -111,3 +113,46 @@ export const deleteConversation = (id: number) =>
 
 export const getMessages = (id: number) =>
   request<Message[]>(`/api/conversations/${id}/messages`)
+
+export interface StreamPayload {
+  conversation_id: number
+  content: string
+  model: string
+  thinking: boolean
+  web_search: boolean
+}
+
+export async function streamChat(
+  payload: StreamPayload,
+  token: string,
+  onEvent: (event: ChatEvent) => void,
+): Promise<void> {
+  const res = await fetch('/api/chat/stream', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify(payload),
+  })
+  if (!res.ok) {
+    let detail = `请求失败（${res.status}）`
+    try {
+      const body = await res.json()
+      if (typeof body.detail === 'string') detail = body.detail
+    } catch {
+      /* ignore */
+    }
+    throw new ApiError(res.status, detail)
+  }
+  if (!res.body) throw new ApiError(500, '浏览器不支持流式响应')
+
+  const reader = res.body.getReader()
+  const decoder = createSseDecoder()
+  const parser = createSseParser()
+  for (;;) {
+    const { done, value } = await reader.read()
+    if (done) break
+    for (const event of parser.push(decoder.decode(value))) onEvent(event)
+  }
+}
