@@ -1,0 +1,12 @@
+node_modules/
+dist/
+__pycache__/
+*.pyc
+.venv/
+.env
+*.db
+*.sqlite3
+.pytest_cache/
+.vite/
+.superpowers/
+coverage/
