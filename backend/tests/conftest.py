@@ -1,7 +1,13 @@
+import os
+
 import pytest
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
+
+os.environ.setdefault("DEEPSEEK_API_KEY", "test-key")
+os.environ.setdefault("JWT_SECRET", "test-secret")
+
 from app.db import Base
 import app.models  # noqa: F401  (register tables on Base.metadata)
 
