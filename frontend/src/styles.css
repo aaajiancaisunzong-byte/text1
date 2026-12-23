@@ -129,7 +129,9 @@ select {
 .chat-shell {
   display: grid;
   grid-template-columns: 240px 1fr;
+  grid-template-rows: minmax(0, 1fr);
   height: 100vh;
+  overflow: hidden;
   background: var(--panel);
 }
 
@@ -234,6 +236,9 @@ select {
   display: flex;
   flex-direction: column;
   min-width: 0;
+  /* Without min-height: 0 a flex child refuses to shrink below its content,
+     so .messages grows past the viewport and the whole page scrolls. */
+  min-height: 0;
 }
 
 .main-head {
@@ -249,6 +254,7 @@ select {
 .messages {
   flex: 1;
   overflow-y: auto;
+  min-height: 0;
   padding: 24px 24px 8px;
 }
 
