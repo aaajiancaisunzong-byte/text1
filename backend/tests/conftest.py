@@ -1,0 +1,24 @@
+import pytest
+from sqlalchemy import create_engine
+from sqlalchemy.orm import sessionmaker
+from sqlalchemy.pool import StaticPool
+from app.db import Base
+
+
+@pytest.fixture()
+def engine():
+    e = create_engine(
+        "sqlite://",
+        connect_args={"check_same_thread": False},
+        poolclass=StaticPool,
+    )
+    Base.metadata.create_all(e)
+    yield e
+    e.dispose()
+
+
+@pytest.fixture()
+def session(engine):
+    s = sessionmaker(bind=engine)()
+    yield s
+    s.close()
