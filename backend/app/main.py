@@ -1,10 +1,21 @@
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import get_settings
+from app.db import Base, engine
+from app.models import Conversation, Message, User  # noqa: F401  (register metadata)
 from app.routers import auth, chat, conversations
 
-app = FastAPI(title="DeepSeek Chat")
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    Base.metadata.create_all(engine)
+    yield
+
+
+app = FastAPI(title="DeepSeek Chat", lifespan=lifespan)
 
 settings = get_settings()
 app.add_middleware(

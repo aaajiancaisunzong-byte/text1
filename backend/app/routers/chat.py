@@ -46,6 +46,12 @@ def chat_stream(
     if conv is None:
         raise HTTPException(status_code=404, detail="会话不存在")
 
+    if payload.web_search and payload.model != "deepseek-flash":
+        raise HTTPException(
+            status_code=400,
+            detail="DeepSeek-V4-Pro 不支持联网搜索，请切换到 Flash 模型",
+        )
+
     history = db.scalars(
         select(Message)
         .where(Message.conversation_id == conv.id)
